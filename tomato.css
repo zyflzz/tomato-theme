@@ -1,0 +1,673 @@
+@charset "UTF-8";
+/* ==========================================================================
+   Tomato · 番茄小说风格 Typora 主题 · 日间版  (tomato.css)
+   --------------------------------------------------------------------------
+   作者        Zhou Yifan (https://github.com/zyflzz)
+   仓库        https://github.com/zyflzz/tomato-theme
+   版本        1.0.0 · 2026.12.30
+   协议        MIT
+   字体        方正兰亭黑简体 / 16px
+   行间距      1.8 倍
+   背景色      #F7F3E9（米黄）
+   段落间距    12px
+   页面边距    左右 20px，上下 30px
+   标题编号    一级：第X卷   二级：第X章   三级及以下不编号
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 全局变量
+   ========================================================================== */
+:root {
+  /* ---------------- 字体 ---------------- */
+  --novel-font: "方正兰亭黑简体", "FZLanTingHeiS-R-GB", "FZLanTingHeiS-DB-GB",
+                "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑",
+                "Source Han Sans SC", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --novel-code-font: "SF Mono", "JetBrains Mono", "Fira Code", "Consolas", "Courier New", monospace;
+
+  /* ---------------- 排版 ---------------- */
+  --novel-font-size: 16px;      /* 正文字号 */
+  --novel-line-height: 1.8;     /* 行间距 */
+  --novel-para-gap: 12px;       /* 段落间距 */
+  --novel-indent: 2em;          /* 首行缩进两个汉字 */
+  --novel-letter-spacing: 0.02em;
+
+  /* ---------------- 纸张 ---------------- */
+  --novel-page-width: 21cm;                       /* 纸张宽度（A4） */
+  --novel-page-margin: 1.8cm 2cm 1.2cm 2cm;       /* 上 右 下 左 */
+  --novel-page-shadow: 0 0 24px 12px #C9C1B0;     /* 纸张投影 */
+
+  /* ---------------- 日间配色 ---------------- */
+  --novel-bg: #F7F3E9;          /* 纸张底色（米黄） */
+  --novel-window-bg: #E6E0D3;   /* 纸张外的桌面底色 */
+  --novel-text: #33302B;        /* 正文颜色（暖黑） */
+  --novel-title: #1F1C18;       /* 标题颜色 */
+  --novel-sub: #6E675C;         /* 次要文字 */
+  --novel-accent: #C8553D;      /* 强调色（番茄红） */
+  --novel-code-color: #A9472F;  /* 行内代码文字 */
+  --novel-line: #E3DACA;        /* 分隔线 */
+  --novel-code-bg: #EFE8D8;     /* 代码底色 */
+  --novel-quote-bar: #D9CEB7;   /* 引用左边框 */
+  --novel-quote-bg: #F1EBDE;    /* 引用底色 */
+  --novel-selection: #E6D3A3;   /* 选中背景 */
+
+  /* ---------------- Typora 界面 ---------------- */
+  --bg-color: #F7F3E9;
+  --text-color: #33302B;
+  --side-bar-bg-color: #F1EBDF;
+  --control-text-color: #6E675C;
+  --control-text-hover-color: #33302B;
+  --active-file-bg-color: #E7DECA;
+  --active-file-text-color: #C8553D;
+  --active-file-border-color: #C8553D;
+  --item-hover-bg-color: #EDE6D6;
+  --item-hover-text-color: #C8553D;
+  --primary-color: #C8553D;
+  --primary-btn-border-color: #C8553D;
+  --primary-btn-text-color: #FFFFFF;
+  --select-text-bg-color: #E6D3A3;
+  --select-text-font-color: #33302B;
+  --window-border: #E3DACA;
+  --search-select-bg-color: #E6D3A3;
+  --rawblock-edit-panel-bd: #E3DACA;
+  --blur-text-color: rgba(51, 48, 43, 0.25);
+  --md-char-color: #C0B8A8;
+  --meta-content-color: #8A8275;
+}
+
+/* ==========================================================================
+   2. 基础样式
+   ========================================================================== */
+html, body {
+  background-color: var(--novel-window-bg) !important;  /* 纸张外的桌面色 */
+  color: var(--novel-text);
+  font-family: var(--novel-font);
+  font-size: var(--novel-font-size);
+  line-height: var(--novel-line-height);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { margin: 0 !important; padding: 0 !important; }
+::selection { background: var(--novel-selection); color: var(--novel-text); }
+
+/* ==========================================================================
+   3. 正文主体（纸张 + 计数器初始化）
+   --------------------------------------------------------------------------
+   计数器 cnt-chap（章）与 cnt-sect（节）在这里统一初始化为 0。
+   每遇到一个 h1，cnt-chap 加 1 且 cnt-sect 归零；
+   每遇到一个 h2，cnt-sect 加 1。
+   因为是从 0 开始，所以第一个标题递增后就是 1，正好满足“从1开始”的要求。
+   ========================================================================== */
+#write {
+  /* ---------- 纸张尺寸与外观 ---------- */
+  max-width: var(--novel-page-width) !important;
+  padding: var(--novel-page-margin) !important;
+  margin: 0 auto !important;
+  box-sizing: border-box;
+  background-color: var(--novel-bg);
+  box-shadow: var(--novel-page-shadow);
+
+  /* ---------- 排版 ---------- */
+  font-family: var(--novel-font);
+  font-size: var(--novel-font-size);
+  line-height: var(--novel-line-height);
+  color: var(--novel-text);
+  caret-color: var(--novel-accent);
+  word-wrap: break-word;
+  border: none !important;
+
+  /* ---------- 计数器初始化 ----------
+     cnt-chap: 章计数器（h1）；cnt-sect: 节计数器（h2，每章重置）；
+     write-h2/Figures/Tables/Fences 为 auto_number 插件的计数器，一并初始化防层叠覆盖 */
+  counter-reset: cnt-chap 0 cnt-sect 0 write-h2 0 Figures 0 Tables 0 Fences 0 !important;
+}
+
+/* ==========================================================================
+   4. 段落
+   ========================================================================== */
+#write p {
+  margin: 0 0 var(--novel-para-gap) 0 !important;
+  line-height: var(--novel-line-height);
+  text-align: justify;
+  text-indent: var(--novel-indent);      /* 首行缩进两个汉字 */
+  letter-spacing: var(--novel-letter-spacing);
+}
+
+/* 列表、引用、表格、目录里的段落不缩进 */
+#write li > p,
+#write blockquote p,
+#write table p,
+#write .md-toc-content p {
+  text-indent: 0;
+  margin-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   4a. 数学公式
+   ------------------------------------------------------------------------
+   修复：#write p 的 2em 首行缩进与 0.02em 字距会被公式块
+   （p.md-math-block / p.mathjax-block）继承，导致公式符号前出现长缩进。
+   ========================================================================== */
+/* 关键：Typora 把行内公式外层 span.md-inline-math 设为 inline-block（base-control.css），
+   段落的 text-indent 会作用于它的首行，导致公式整体右移 —— 必须在 span 本体上清零 */
+#write .md-inline-math,
+#write .md-math-block,
+#write .mathjax-block,
+#write .md-math-container,
+#write .md-mathblock-panel,
+#write .md-inline-math-container,
+#write mjx-container,
+#write .MathJax {
+  text-indent: 0;
+  letter-spacing: 0;
+}
+
+/* 块级公式段落：清缩进、居中，并恢复上下留白（#write p 的 margin 带 !important） */
+#write p.md-math-block,
+#write p.mathjax-block {
+  margin-top: 1em !important;
+  margin-bottom: 1em !important;
+  text-indent: 0;
+  text-align: center;
+}
+#write li p.md-math-block,
+#write li p.mathjax-block {
+  margin-top: 0.5em !important;
+  margin-bottom: 0.5em !important;
+}
+
+/* 块级公式容器：确保水平居中；公式完整显示，不出现任何滚动条 */
+#write mjx-container[display="true"],
+#write .MathJax_Display,
+#write .MathJax_SVG_Display {
+  display: block;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Typora 原生给块级公式容器设了 overflow-x:auto（会因 SVG 下沉出现竖向滚动条）
+   —— 改为完整显示，不出滚动条 */
+#write .md-math-container,
+#write .md-mathblock-panel {
+  overflow: visible !important;
+}
+
+/* ==========================================================================
+   5. 标题基础样式
+   ========================================================================== */
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6 {
+  font-family: var(--novel-font);
+  color: var(--novel-title);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: var(--novel-letter-spacing);
+  text-indent: 0;
+  break-after: avoid-page;   /* 标题尽量不与后文分页 */
+}
+
+#write h1 { font-size: 1.55em; text-align: center; margin: 2em 0 1.2em; }
+#write h1:first-child { margin-top: 0.4em; }
+#write h2 { font-size: 1.32em; margin: 1.8em 0 0.9em; }
+#write h3 { font-size: 1.16em; margin: 1.6em 0 0.7em; }
+#write h4 { font-size: 1.06em; margin: 1.4em 0 0.6em; }
+#write h5, #write h6 { font-size: 1em; color: var(--novel-sub); margin: 1.2em 0 0.5em; }
+
+/* ==========================================================================
+   6. 标题自动编号
+   --------------------------------------------------------------------------
+   · 一级标题：第 N 章（N 为全篇顺序计数）
+   · 二级标题：第 N 节（N 在每一章内重新计数）
+   · 三级及以下不编号
+   · 编号与标题文字之间以空格分隔
+   · auto_number 插件会在 h2:before 上注入自己的 counter-increment/content，
+     故此处用 !important + 组合计数器声明接管（write-h2 供插件 Table/Fence 图注使用）
+   ========================================================================== */
+
+/* ---------- 一级标题：第 N 章 ---------- */
+#write h1 {
+  counter-increment: cnt-chap !important;
+  counter-reset: cnt-sect 0 write-h2 0 Figures 0 Tables 0 Fences 0 !important;
+}
+#write h1:before {
+  content: "第 " counter(cnt-chap) " 章 " !important;
+}
+
+/* ---------- 二级标题：第 N 节（每章重新计数） ---------- */
+#write h2 {
+  counter-increment: cnt-sect write-h2 !important;
+}
+#write h2:before {
+  content: "第 " counter(cnt-sect) " 节 " !important;
+}
+
+/* ---------- 三级及以下不编号 ---------- */
+#write h3:before,
+#write h4:before,
+#write h5:before,
+#write h6:before {
+  content: none !important;
+}
+
+/* ==========================================================================
+   7. 链接与强调
+   ========================================================================== */
+#write a {
+  color: var(--novel-accent);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(200, 85, 61, 0.35);
+  transition: border-color .15s ease;
+}
+#write a:hover { border-bottom-color: var(--novel-accent); }
+#write strong { font-weight: 700; color: var(--novel-title); }
+#write em { font-style: normal; color: var(--novel-accent); }
+#write del { color: var(--novel-sub); }
+#write mark {
+  background: #F6E7B4;
+  color: var(--novel-text);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   8. 分割线与图片
+   ========================================================================== */
+#write hr {
+  border: none;
+  border-top: 1px solid var(--novel-line);
+  margin: 2em auto;
+  width: 100%;
+}
+#write img {
+  max-width: 100%;
+  border-radius: 6px;
+  break-inside: avoid-page;
+}
+
+/* 独立图片段落：清除首行缩进并整体居中（图文混排段落不受影响） */
+#write p:has(.md-image:only-child),
+#write p:has(img:only-child) {
+  text-indent: 0 !important;
+  text-align: center;
+}
+#write p:has(.md-image:only-child) .md-image,
+#write p:has(img:only-child) .md-image {
+  display: block;
+  text-align: center;
+}
+
+/* 自动编号图注行（Figure/Table/Fence）永不首行缩进，
+   始终与所属的代码块/表格/图片/公式块居中对齐 */
+#write .md-image::after,
+#write .table-figure::after,
+#write .md-fences::after,
+#write p:has(img:first-child)::after {
+  text-indent: 0 !important;
+  text-align: center !important;
+}
+
+/* ==========================================================================
+   9. 引用块
+   ========================================================================== */
+#write blockquote {
+  margin: 1.2em 0;
+  padding: 0.7em 1em;
+  border-left: 3px solid var(--novel-quote-bar);
+  background-color: var(--novel-quote-bg);
+  border-radius: 0 6px 6px 0;
+  color: var(--novel-sub);
+  font-size: 1em;
+  line-height: var(--novel-line-height);
+}
+#write blockquote blockquote { margin: 0.6em 0 0; font-size: 1em; }
+
+/* ==========================================================================
+   9a. 提示框（> [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING] / [!CAUTION]）
+   ------------------------------------------------------------------------
+   mpdoc.sty 定理盒结构 + 莫兰迪低饱和配色（与米黄纸面协调）：
+   雾霾蓝(提醒) · 鼠尾草绿(建议) · 灰藤紫(重要) · 灰驼金(警告) · 陶土红(注意)
+   编辑器中 alert 为 div.md-alert，导出可能为 blockquote.md-alert，两者都覆盖；
+   骑缝标签直接定位 .md-alert-text 标记 span（不会误伤正文段落）。
+   ========================================================================== */
+#write div.md-alert,
+#write blockquote.md-alert {
+  --alert-frame: #A49B8F;                          /* 莫兰迪灰褐（缺省） */
+  --alert-bg: #F3EFE7;
+  position: relative !important;
+  margin: 1.8em 0 1.2em !important;
+  padding: 20px 16px 12px !important;
+  border: 1px solid var(--alert-frame) !important;
+  border-radius: 8px !important;
+  background-color: var(--alert-bg) !important;
+  color: var(--novel-text);
+  overflow: visible !important;
+  box-shadow: 0 1px 5px rgba(148, 133, 111, 0.14);
+}
+#write div.md-alert-note,      #write blockquote.md-alert-note      { --alert-frame: #7D95AD; --alert-bg: #EEF3F7; }  /* 雾霾蓝 */
+#write div.md-alert-tip,       #write blockquote.md-alert-tip       { --alert-frame: #7E9A8B; --alert-bg: #EDF3EE; }  /* 鼠尾草绿 */
+#write div.md-alert-important, #write blockquote.md-alert-important { --alert-frame: #8D7F9E; --alert-bg: #F1EFF4; }  /* 灰藤紫 */
+#write div.md-alert-warning,   #write blockquote.md-alert-warning   { --alert-frame: #AE8C5E; --alert-bg: #F5EFE3; }  /* 灰驼金 */
+#write div.md-alert-caution,   #write blockquote.md-alert-caution   { --alert-frame: #AD7263; --alert-bg: #F6ECE8; }  /* 陶土红 */
+
+/* 缩进规则：只有标记段（骑缝标签所在段）不缩进，
+   其后的正文段落保留与全文一致的首行缩进 */
+#write div.md-alert > p:first-child,
+#write blockquote.md-alert > p:first-child {
+  text-indent: 0 !important;
+}
+
+/* 顶部左侧骑缝标签（attach boxed title to top left, yshift=-height/2）
+   定位说明：Typora 给 #write p 设了 position:relative（base.css），
+   因此绝对定位的参照物是标记段 p 而非提示框 div。
+   left:0 = 段落左缘 = 正文左边对齐线（不被首行缩进带走）；
+   top:-20px = 减去盒子 padding-top(20px)，让标签骑在盒的上边框上。 */
+#write div.md-alert .md-alert-text,
+#write blockquote.md-alert .md-alert-text {
+  position: absolute !important;
+  top: -20px !important;
+  left: 0 !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 2px 14px !important;
+  background-color: var(--alert-frame) !important;
+  color: #FCFAF5 !important;
+  font-size: 0.85em !important;
+  font-weight: 700 !important;
+  line-height: 1.7 !important;
+  letter-spacing: 0.08em;
+  white-space: nowrap !important;
+  border-radius: 6px;
+  text-indent: 0 !important;
+}
+#write div.md-alert .md-alert-text-container,
+#write blockquote.md-alert .md-alert-text-container {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+#write div.md-alert .md-alert-text svg,
+#write blockquote.md-alert .md-alert-text svg {
+  fill: currentColor !important;
+  position: static !important;
+  margin-right: 7px !important;
+}
+
+/* 标签文字：Note/Tip/... → 中文盒名 */
+#write div.md-alert-note .md-alert-text-container::after,
+#write blockquote.md-alert-note .md-alert-text-container::after { content: "提醒" !important; }
+#write div.md-alert-tip .md-alert-text-container::after,
+#write blockquote.md-alert-tip .md-alert-text-container::after { content: "建议" !important; }
+#write div.md-alert-important .md-alert-text-container::after,
+#write blockquote.md-alert-important .md-alert-text-container::after { content: "重要" !important; }
+#write div.md-alert-warning .md-alert-text-container::after,
+#write blockquote.md-alert-warning .md-alert-text-container::after { content: "警告" !important; }
+#write div.md-alert-caution .md-alert-text-container::after,
+#write blockquote.md-alert-caution .md-alert-text-container::after { content: "注意" !important; }
+#write div.md-alert .md-alert-text-container::after,
+#write blockquote.md-alert .md-alert-text-container::after {
+  text-transform: none !important;
+  margin-right: 0;
+}
+
+/* 盒内段落间距 */
+#write div.md-alert > p:not(:first-child),
+#write blockquote.md-alert > p:not(:first-child) {
+  margin-bottom: var(--novel-para-gap) !important;
+}
+#write div.md-alert > :last-child,
+#write blockquote.md-alert > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 打印 / 导出 PDF 时保留盒配色 */
+@media print {
+  #write div.md-alert,
+  #write blockquote.md-alert {
+    box-shadow: none;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    break-inside: avoid-page;
+  }
+}
+
+/* ==========================================================================
+   10. 代码
+   ========================================================================== */
+#write code {
+  font-family: var(--novel-code-font);
+  font-size: 0.9em;
+  color: var(--novel-code-color);
+  background-color: var(--novel-code-bg);
+  padding: 1px 5px;
+  margin: 0 1px;
+  border-radius: 4px;
+  letter-spacing: 0;
+}
+
+#write .md-fences,
+#write pre.md-fences {
+  font-family: var(--novel-code-font);
+  font-size: 0.875em;
+  line-height: 1.65;
+  letter-spacing: 0;
+  color: var(--novel-text);
+  background-color: var(--novel-code-bg) !important;
+  border: 1px solid var(--novel-line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 1.2em 0;
+}
+
+#write .md-fences .CodeMirror,
+#write .md-fences .CodeMirror-gutters,
+#write .md-fences .CodeMirror-lines {
+  background-color: transparent !important;
+  font-family: var(--novel-code-font);
+  letter-spacing: 0;
+}
+#write .md-fences .CodeMirror-linenumber { color: #B6AE9E; }
+
+#write pre.md-meta-block {
+  background: var(--novel-code-bg);
+  color: var(--novel-sub);
+  border: 1px solid var(--novel-line);
+  border-radius: 8px;
+  padding: 1.2em;
+  font-family: var(--novel-code-font);
+  font-size: 0.82em;
+}
+
+/* ==========================================================================
+   11. 列表
+   ========================================================================== */
+#write ol,
+#write ul {
+  padding-inline-start: 1.9em;
+  margin: 0 0 var(--novel-para-gap) 0;
+  line-height: var(--novel-line-height);
+}
+#write li { margin: 0.15em 0; letter-spacing: var(--novel-letter-spacing); }
+
+#write ul { list-style: disc; }
+#write ul ul { list-style: circle; }
+#write ul ul ul { list-style: square; }
+
+#write ol { list-style: decimal; }
+#write ol ol { list-style: lower-alpha; }
+#write ol ol ol { list-style: lower-roman; }
+
+.md-task-list-item > input {
+  margin-top: 0.5em;
+  margin-left: -1.5em;
+  width: 1em !important;
+  height: 1em !important;
+  accent-color: var(--novel-accent);
+}
+
+/* ==========================================================================
+   12. 表格
+   ========================================================================== */
+#write table {
+  border-collapse: collapse;
+  margin: 1.4em auto;
+  width: auto;
+  max-width: 100%;
+  font-size: 0.95em;
+  line-height: 1.7;
+  break-inside: avoid-page;
+}
+#write table th {
+  font-weight: 700;
+  color: var(--novel-title);
+  background-color: var(--novel-code-bg);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--novel-line);
+}
+#write table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--novel-line);
+}
+#write table tr:last-child td { border-bottom: none; }
+
+/* 表格不参与正文首行缩进 */
+#write table,
+#write table th,
+#write table td {
+  text-indent: 0;
+}
+
+/* ==========================================================================
+   13. 脚注
+   ========================================================================== */
+sup.md-footnote { background: transparent; color: var(--novel-accent); padding: 0 1px; }
+sup.md-footnote a { color: inherit !important; }
+
+.footnotes-area { padding-inline-start: 0; font-size: 0.9em; color: var(--novel-sub); }
+.footnotes-area hr { display: none; }
+.footnotes-area .footnote-line { color: var(--novel-sub); margin-top: 0.4em; }
+.footnotes-area .footnote-line a.reversefootnote { display: none; }
+
+/* ==========================================================================
+   14. 目录
+   ========================================================================== */
+.md-toc { font-size: 0.95em; line-height: 1.9; }
+.md-toc-content { margin-left: 0; break-after: page; counter-reset: toc-chap 0 toc-sect 0; }
+.md-toc-inner, .md-toc-item { color: var(--novel-text) !important; text-decoration: none; }
+.md-toc-h2, .md-toc-h3, .md-toc-h4, .md-toc-h5, .md-toc-h6 { font-family: var(--novel-font); }
+.md-toc-h1, .md-toc-h2 { font-weight: 700; color: var(--novel-title) !important; }
+
+/* 目录编号由主题接管（与正文一致：一级 = 第 N 章，二级 = 第 N 节且每章重置；
+   三级及以下不编号）。先屏蔽 base.user.css 与 auto_number 插件注入的所有
+   目录编号伪元素（避免 0.x 错号、一行双编号、夜间黑色字符），再重新编号。
+   注意：计数器的增减必须挂在条目元素上，不能挂在 ::before 上（作用域问题）。 */
+.md-toc-content :is(.md-toc-h1, .md-toc-h2, .md-toc-h3, .md-toc-h4, .md-toc-h5, .md-toc-h6)::before,
+.md-toc-content :is(.md-toc-h1, .md-toc-h2, .md-toc-h3, .md-toc-h4, .md-toc-h5, .md-toc-h6) a::before {
+  content: none !important;
+}
+.md-toc-content .md-toc-h1 {
+  counter-increment: toc-chap !important;
+  counter-reset: toc-sect 0 !important;
+}
+.md-toc-content .md-toc-h1::before {
+  content: "第 " counter(toc-chap) " 章 " !important;
+  color: var(--novel-title);
+  font-weight: 700;
+}
+.md-toc-content .md-toc-h2::before {
+  content: "第 " counter(toc-sect) " 节 " !important;
+  counter-increment: toc-sect !important;
+  color: var(--novel-title);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   15. 源码模式
+   ========================================================================== */
+#typora-source,
+#typora-source .CodeMirror {
+  background-color: var(--novel-bg) !important;
+  color: var(--novel-text) !important;
+  font-family: var(--novel-code-font);
+  font-size: 15px;
+  line-height: 1.9;
+}
+#typora-source .cm-s-typora-default .cm-header { color: var(--novel-accent); }
+#typora-source .cm-s-typora-default .cm-link { color: var(--novel-accent); }
+#typora-source .cm-s-typora-default .cm-comment,
+#typora-source .cm-s-typora-default .cm-quote { color: var(--novel-sub); }
+
+#write .md-focus,
+#write .md-focus * {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+.CodeMirror div.CodeMirror-cursor { border-left: 2px solid var(--novel-accent); }
+
+/* ==========================================================================
+   16. Typora 界面
+   ========================================================================== */
+.sidebar-content {
+  background-color: var(--side-bar-bg-color);
+  font-family: var(--novel-font);
+  font-size: 14px;
+  color: var(--novel-text);
+}
+.sidebar-content .outline-item > .outline-label { color: var(--novel-text); text-decoration: none; }
+.outline-item:hover { background-color: var(--item-hover-bg-color); }
+
+.file-list-item { border-bottom: 1px solid var(--novel-line); }
+.file-list-item:hover, .file-node-content:hover {
+  background-color: var(--item-hover-bg-color);
+  color: var(--item-hover-text-color);
+}
+.file-list-item.active, .file-node-content.active {
+  background-color: var(--active-file-bg-color);
+  color: var(--active-file-text-color);
+}
+
+#typora-sidebar {
+  background-color: var(--side-bar-bg-color);
+  border-right: 1px solid var(--novel-line);
+}
+.megamenu-content, .megamenu-opened header { background: var(--novel-bg); }
+#top-titlebar, #top-titlebar * {
+  background-color: var(--novel-window-bg);
+  color: var(--novel-text);
+}
+
+.auto-suggest-container, #typora-quick-open, .context-menu,
+#spell-check-panel, #footer-word-count-info {
+  background-color: #FFFFFF;
+  border: 1px solid var(--novel-line);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #D6CCB8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #C2B69E; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ==========================================================================
+   17. 打印 / 导出 PDF
+   ========================================================================== */
+@media print {
+  @page { margin: var(--novel-page-margin); }
+  html, body { background: #FFFFFF !important; }
+
+  #write {
+    max-width: none !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+    color: #222222 !important;
+  }
+
+  #write p { text-align: justify; }
+  #write h1, #write h2, #write h3 { break-after: avoid-page; }
+  #write .md-fences, #write blockquote, #write table, #write img { break-inside: avoid-page; }
+}
